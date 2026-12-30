@@ -180,7 +180,29 @@
   const galleryBackdrop = document.getElementById('galleryBackdrop');
   const closeGalleryBtn = document.getElementById('closeGalleryBtn');
   const galleryGrid = document.getElementById('galleryGrid');
+  const saveModalBackdrop = document.getElementById('saveModalBackdrop');
+  const saveImageModal = document.getElementById('saveImageModal');
+  const saveModalImg = document.getElementById('saveModalImg');
+  const closeSaveModalBtn = document.getElementById('closeSaveModalBtn');
   const toastEl = document.getElementById('toast');
+
+  // Polyfill CanvasRenderingContext2D.roundRect for older iOS/Android WebViews
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const radius = Math.min(typeof r === 'number' ? r : 0, w / 2, h / 2);
+      this.moveTo(x + radius, y);
+      this.arcTo(x + w, y, x + w, y + h, radius);
+      this.arcTo(x + w, y + h, x, y + h, radius);
+      this.arcTo(x, y + h, x, y, radius);
+      this.arcTo(x, y, x + w, y, radius);
+      this.closePath();
+      return this;
+    };
+  }
+
+  const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+  const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   // --- AUDIO (Web Audio API) ---
   let audioCtx = null;
@@ -1822,7 +1844,17 @@
     }
   }
 
-  // --- UPLOAD PHOTOS ---
+  // --- UPLOAD PHOTOS (downscaled cleanly for mobile memory & fast rendering) ---
+  function compressUploadedImage(img, maxDim = 1400) {
+    const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+    if (scale >= 1) return Promise.resolve(img);
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return loadImage(c.toDataURL('image/jpeg', 0.92));
+  }
+
   async function handleFileUpload(files) {
     if (!files || !files.length) return;
     if (state.mode !== 'upload') {
@@ -1833,14 +1865,20 @@
     let added = 0;
     for (const file of Array.from(files)) {
       if (!file.type.startsWith('image/')) continue;
-      const dataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(file);
-      });
-      const img = await loadImage(dataUrl);
-      state.photoPool.push(img);
-      added++;
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const rawImg = await loadImage(dataUrl);
+        const img = await compressUploadedImage(rawImg);
+        state.photoPool.push(img);
+        added++;
+      } catch {
+        // Skip unreadable image files
+      }
     }
 
     if (added > 0) {
@@ -1850,14 +1888,73 @@
     }
   }
 
-  // --- EXPORT & GALLERY ---
-  function downloadStrip() {
+  // --- EXPORT & GALLERY (Desktop, Android & iOS compatible) ---
+  function openSaveModal(dataUrl) {
+    if (!saveImageModal || !saveModalImg) return;
+    saveModalImg.src = dataUrl;
+    saveImageModal.classList.remove('hidden');
+    saveModalBackdrop.classList.remove('hidden');
+  }
+
+  function closeSaveModal() {
+    if (!saveImageModal) return;
+    saveImageModal.classList.add('hidden');
+    saveModalBackdrop.classList.add('hidden');
+  }
+
+  function triggerBlobDownload(blob, filename, fallbackDataUrl) {
+    // On iOS Safari / iOS WebViews, <a download> is unreliable — show long-press modal if Web Share wasn't used
+    if (isIOSDevice) {
+      openSaveModal(fallbackDataUrl);
+      showToast('Press and hold the photo to save to Photos!');
+      return;
+    }
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    link.download = `snapified-strip-${stamp}.png`;
-    link.href = stripCanvas.toDataURL('image/png');
+    link.href = url;
+    link.download = filename;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
     showToast('Downloaded PNG photo strip!');
+  }
+
+  async function saveImageUniversal(blob, filename, fallbackDataUrl) {
+    // On mobile (iOS & Android), try native Share Sheet first (gives 1-tap "Save Image" to Photos)
+    if (isMobileDevice && navigator.share && typeof File !== 'undefined') {
+      try {
+        const file = new File([blob], filename, { type: blob.type || 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Snapified Photo Strip' });
+          showToast('Saved / shared your photo strip!');
+          return;
+        }
+      } catch (err) {
+        // If user cancelled share sheet, don't force another popup
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    triggerBlobDownload(blob, filename, fallbackDataUrl);
+  }
+
+  function downloadStrip() {
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const filename = `snapified-strip-${stamp}.png`;
+    const fallbackDataUrl = stripCanvas.toDataURL('image/png');
+
+    if (stripCanvas.toBlob) {
+      stripCanvas.toBlob((blob) => {
+        if (blob) {
+          saveImageUniversal(blob, filename, fallbackDataUrl);
+        } else {
+          openSaveModal(fallbackDataUrl);
+        }
+      }, 'image/png');
+    } else {
+      openSaveModal(fallbackDataUrl);
+    }
   }
 
   function loadGalleryFromStorage() {
@@ -1914,11 +2011,14 @@
           <button type="button" class="btn btn-ghost" data-action="delete">✕</button>
         </div>
       `;
-      card.querySelector('[data-action="download"]').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.download = `snapified-${item.id}.jpg`;
-        a.href = item.dataUrl;
-        a.click();
+      card.querySelector('[data-action="download"]').addEventListener('click', async () => {
+        try {
+          const res = await fetch(item.dataUrl);
+          const blob = await res.blob();
+          saveImageUniversal(blob, `snapified-${item.id}.jpg`, item.dataUrl);
+        } catch {
+          openSaveModal(item.dataUrl);
+        }
       });
       card.querySelector('[data-action="delete"]').addEventListener('click', () => {
         state.gallery = state.gallery.filter((x) => x.id !== item.id);
@@ -2369,6 +2469,8 @@
   galleryToggleBtn.addEventListener('click', () => toggleGallery(true));
   closeGalleryBtn.addEventListener('click', () => toggleGallery(false));
   galleryBackdrop.addEventListener('click', () => toggleGallery(false));
+  if (closeSaveModalBtn) closeSaveModalBtn.addEventListener('click', closeSaveModal);
+  if (saveModalBackdrop) saveModalBackdrop.addEventListener('click', closeSaveModal);
 
   // Keyboard shortcut: Space to start booth on camera capture step
   window.addEventListener('keydown', (e) => {
@@ -2383,6 +2485,7 @@
       startBoothSession();
     } else if (e.key === 'Escape') {
       toggleGallery(false);
+      closeSaveModal();
     }
   });
 

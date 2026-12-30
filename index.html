@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Josefin+Sans:wght@400;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 </head>
 
 <body>
@@ -246,7 +246,7 @@
 
           <div class="viewfinder-shell">
             <div class="viewfinder" id="viewfinder">
-              <video id="video" autoplay playsinline muted class="mirrored"></video>
+              <video id="video" autoplay playsinline webkit-playsinline muted class="mirrored"></video>
 
               <div id="cameraFallback" class="camera-fallback hidden">
                 <div class="fallback-card">
@@ -547,10 +547,23 @@
     <div id="galleryGrid" class="gallery-grid"></div>
   </aside>
 
+  <!-- SAVE IMAGE MODAL (fallback for iOS / in-app browsers) -->
+  <div id="saveModalBackdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+  <div id="saveImageModal" class="save-modal hidden" role="dialog" aria-modal="true" aria-label="Save photo strip">
+    <div class="save-modal-head">
+      <h3>Save Your Photo</h3>
+      <button type="button" class="icon-btn" id="closeSaveModalBtn" aria-label="Close">✕</button>
+    </div>
+    <p class="save-modal-hint">Press and hold the photo below, then tap <strong>Save to Photos</strong> (or <strong>Download Image</strong>).</p>
+    <div class="save-modal-img-wrap">
+      <img id="saveModalImg" alt="Your Snapified photo strip" />
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=24"></script>
+  <script src="app.js?v=25"></script>
 </body>
 
 </html>
