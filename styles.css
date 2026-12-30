@@ -2164,7 +2164,7 @@ html, body {
 /* RESPONSIVE — MOBILE 430px */
 @media (max-width: 480px) {
   .topbar {
-    padding: 10px 14px;
+    padding: 12px 14px;
   }
 
   .brand-logo {
@@ -2246,7 +2246,8 @@ html, body {
   }
 
   .welcome-visual {
-    height: 280px;
+    order: -1;
+    height: 255px;
   }
 
   .hero-card-strip {
