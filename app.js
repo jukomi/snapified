@@ -73,7 +73,8 @@
     gallery: [],
   };
 
-  // Temporary hover-preview overrides (reverts on mouseleave unless clicked)
+  // Temporary hover-preview overrides (reverts on mouseleave unless clicked; desktop hover only)
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const preview = {
     frameId: null,
     accentId: null,
@@ -419,14 +420,16 @@
       chip.type = 'button';
       chip.className = `choice-chip ${state.filterId === f.id ? 'active' : ''}`;
       chip.textContent = f.name;
-      chip.addEventListener('mouseenter', () => {
-        preview.filterId = f.id;
-        renderStripCanvas();
-      });
-      chip.addEventListener('mouseleave', () => {
-        preview.filterId = null;
-        renderStripCanvas();
-      });
+      if (canHover) {
+        chip.addEventListener('mouseenter', () => {
+          preview.filterId = f.id;
+          renderStripCanvas();
+        });
+        chip.addEventListener('mouseleave', () => {
+          preview.filterId = null;
+          renderStripCanvas();
+        });
+      }
       chip.addEventListener('click', () => {
         preview.filterId = null;
         state.filterId = f.id;
@@ -451,17 +454,19 @@
       btn.style.background = fr.swatch;
       btn.title = fr.name;
       btn.setAttribute('aria-label', fr.name);
-      btn.addEventListener('mouseenter', () => {
-        preview.frameId = fr.id;
-        if (activeFrameName) activeFrameName.textContent = fr.name;
-        renderStripCanvas();
-      });
-      btn.addEventListener('mouseleave', () => {
-        preview.frameId = null;
-        const locked = FRAMES.find((f) => f.id === state.frameId) || FRAMES[0];
-        if (activeFrameName) activeFrameName.textContent = locked.name;
-        renderStripCanvas();
-      });
+      if (canHover) {
+        btn.addEventListener('mouseenter', () => {
+          preview.frameId = fr.id;
+          if (activeFrameName) activeFrameName.textContent = fr.name;
+          renderStripCanvas();
+        });
+        btn.addEventListener('mouseleave', () => {
+          preview.frameId = null;
+          const locked = FRAMES.find((f) => f.id === state.frameId) || FRAMES[0];
+          if (activeFrameName) activeFrameName.textContent = locked.name;
+          renderStripCanvas();
+        });
+      }
       btn.addEventListener('click', () => {
         preview.frameId = null;
         state.frameId = fr.id;
@@ -1608,6 +1613,116 @@
     ctx.restore();
   }
 
+  // Cross-browser pixel filter (works on iOS Safari / mobile WebKit where ctx.filter is unsupported)
+  const filterWorkCanvas = document.createElement('canvas');
+  const filterWorkCtx = filterWorkCanvas.getContext('2d', { willReadFrequently: true });
+
+  const FILTER_PARAMS = {
+    none: null,
+    vintage: { sepia: 0.32, contrast: 1.08, brightness: 1.03, saturate: 0.88, grayscale: 0, hue: 0 },
+    noir: { sepia: 0, contrast: 1.28, brightness: 1.02, saturate: 1, grayscale: 1, hue: 0 },
+    pastel: { sepia: 0, contrast: 0.90, brightness: 1.10, saturate: 1.18, grayscale: 0, hue: -6 },
+    rosewood: { sepia: 0.18, contrast: 1.02, brightness: 1.04, saturate: 1.18, grayscale: 0, hue: -14 },
+    cool: { sepia: 0, contrast: 1.12, brightness: 0.98, saturate: 1.15, grayscale: 0, hue: 14 },
+    golden: { sepia: 0.22, contrast: 1.04, brightness: 1.06, saturate: 1.35, grayscale: 0, hue: 0 },
+    studio: { sepia: 0, contrast: 1.08, brightness: 1.14, saturate: 0.95, grayscale: 0, hue: 0 },
+  };
+
+  function drawFilteredCoverImage(ctx, img, x, y, w, h, adj, filterId) {
+    const p = FILTER_PARAMS[filterId];
+    if (!p) {
+      drawCoverImage(ctx, img, x, y, w, h, adj);
+      return;
+    }
+
+    filterWorkCanvas.width = w;
+    filterWorkCanvas.height = h;
+    filterWorkCtx.clearRect(0, 0, w, h);
+    drawCoverImage(filterWorkCtx, img, 0, 0, w, h, adj);
+
+    const imgData = filterWorkCtx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    // Precompute hue-rotation matrix if needed
+    let h00 = 1, h01 = 0, h02 = 0, h10 = 0, h11 = 1, h12 = 0, h20 = 0, h21 = 0, h22 = 1;
+    if (p.hue !== 0) {
+      const rad = (p.hue * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      h00 = 0.213 + cos * 0.787 - sin * 0.213;
+      h01 = 0.715 - cos * 0.715 - sin * 0.715;
+      h02 = 0.072 - cos * 0.072 + sin * 0.928;
+      h10 = 0.213 - cos * 0.213 + sin * 0.143;
+      h11 = 0.715 + cos * 0.285 + sin * 0.140;
+      h12 = 0.072 - cos * 0.072 - sin * 0.283;
+      h20 = 0.213 - cos * 0.213 - sin * 0.787;
+      h21 = 0.715 - cos * 0.715 + sin * 0.715;
+      h22 = 0.072 + cos * 0.928 + sin * 0.072;
+    }
+
+    const sep = p.sepia;
+    const gray = p.grayscale;
+    const sat = p.saturate;
+    const con = p.contrast;
+    const bri = p.brightness;
+    const hasHue = p.hue !== 0;
+
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i];
+      let g = d[i + 1];
+      let b = d[i + 2];
+
+      if (sep > 0) {
+        const sr = r * 0.393 + g * 0.769 + b * 0.189;
+        const sg = r * 0.349 + g * 0.686 + b * 0.168;
+        const sb = r * 0.272 + g * 0.534 + b * 0.131;
+        r = r + (sr - r) * sep;
+        g = g + (sg - g) * sep;
+        b = b + (sb - b) * sep;
+      }
+
+      if (gray > 0) {
+        const lum = r * 0.2126 + g * 0.7152 + b * 0.0722;
+        r = r + (lum - r) * gray;
+        g = g + (lum - g) * gray;
+        b = b + (lum - b) * gray;
+      }
+
+      if (sat !== 1) {
+        const lum = r * 0.2126 + g * 0.7152 + b * 0.0722;
+        r = lum + (r - lum) * sat;
+        g = lum + (g - lum) * sat;
+        b = lum + (b - lum) * sat;
+      }
+
+      if (hasHue) {
+        const nr = r * h00 + g * h01 + b * h02;
+        const ng = r * h10 + g * h11 + b * h12;
+        const nb = r * h20 + g * h21 + b * h22;
+        r = nr; g = ng; b = nb;
+      }
+
+      if (con !== 1) {
+        r = (r - 128) * con + 128;
+        g = (g - 128) * con + 128;
+        b = (b - 128) * con + 128;
+      }
+
+      if (bri !== 1) {
+        r *= bri;
+        g *= bri;
+        b *= bri;
+      }
+
+      d[i] = r;
+      d[i + 1] = g;
+      d[i + 2] = b;
+    }
+
+    filterWorkCtx.putImageData(imgData, 0, 0);
+    ctx.drawImage(filterWorkCanvas, x, y, w, h);
+  }
+
   function renderStripCanvas(animate = false) {
     ensurePoolAndAssignments();
     const layout = LAYOUTS[state.layoutId];
@@ -1639,15 +1754,12 @@
         const assignedPoolIdx = state.slotAssignments[idx];
         const photo = assignedPoolIdx !== null ? state.photoPool[assignedPoolIdx] : null;
         if (photo) {
-          const activeFilter = FILTERS.find((x) => x.id === effectiveFilterId) || FILTERS[0];
           const adj = getSlotAdjustment(idx);
           ctx.save();
           ctx.beginPath();
           ctx.roundRect(x, y, layout.photoW, layout.photoH, 4);
           ctx.clip();
-          ctx.filter = activeFilter.css;
-          drawCoverImage(ctx, photo, x, y, layout.photoW, layout.photoH, adj);
-          ctx.filter = 'none';
+          drawFilteredCoverImage(ctx, photo, x, y, layout.photoW, layout.photoH, adj, effectiveFilterId);
           ctx.restore();
         } else {
           // Placeholder slot
@@ -2137,31 +2249,33 @@
     saveSession();
   }
 
-  // Hover live-preview for Frame Accents
-  accentSelector.querySelectorAll('[data-accent]').forEach((btn) => {
-    btn.addEventListener('mouseenter', () => {
-      preview.accentId = btn.dataset.accent;
-      renderStripCanvas();
+  // Hover live-preview for Frame Accents (desktop pointer only)
+  if (canHover) {
+    accentSelector.querySelectorAll('[data-accent]').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => {
+        preview.accentId = btn.dataset.accent;
+        renderStripCanvas();
+      });
+      btn.addEventListener('mouseleave', () => {
+        preview.accentId = null;
+        renderStripCanvas();
+      });
     });
-    btn.addEventListener('mouseleave', () => {
-      preview.accentId = null;
-      renderStripCanvas();
-    });
-  });
 
-  // Hover live-preview for Chess color swatches
-  chessColorSwatches.querySelectorAll('.mini-swatch[data-color]').forEach((sw) => {
-    sw.addEventListener('mouseenter', () => {
-      preview.accentId = 'chess';
-      preview.chessColor = sw.dataset.color;
-      renderStripCanvas();
+    // Hover live-preview for Chess color swatches
+    chessColorSwatches.querySelectorAll('.mini-swatch[data-color]').forEach((sw) => {
+      sw.addEventListener('mouseenter', () => {
+        preview.accentId = 'chess';
+        preview.chessColor = sw.dataset.color;
+        renderStripCanvas();
+      });
+      sw.addEventListener('mouseleave', () => {
+        preview.accentId = null;
+        preview.chessColor = null;
+        renderStripCanvas();
+      });
     });
-    sw.addEventListener('mouseleave', () => {
-      preview.accentId = null;
-      preview.chessColor = null;
-      renderStripCanvas();
-    });
-  });
+  }
 
   accentSelector.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-accent]');
@@ -2198,17 +2312,19 @@
     }
   });
 
-  // Hover live-preview for Stickers
-  stickerSelector.querySelectorAll('[data-sticker]').forEach((btn) => {
-    btn.addEventListener('mouseenter', () => {
-      preview.stickerId = btn.dataset.sticker;
-      renderStripCanvas();
+  // Hover live-preview for Stickers (desktop pointer only)
+  if (canHover) {
+    stickerSelector.querySelectorAll('[data-sticker]').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => {
+        preview.stickerId = btn.dataset.sticker;
+        renderStripCanvas();
+      });
+      btn.addEventListener('mouseleave', () => {
+        preview.stickerId = null;
+        renderStripCanvas();
+      });
     });
-    btn.addEventListener('mouseleave', () => {
-      preview.stickerId = null;
-      renderStripCanvas();
-    });
-  });
+  }
 
   stickerSelector.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-sticker]');
