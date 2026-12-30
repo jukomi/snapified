@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>snapified</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Josefin+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=18" />
+</head>
+
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" id="brandHomeBtn" role="button" tabindex="0" title="Back to Welcome Page">
+      <h1 class="brand-title">
+        <img src="logo-light.png" alt="snapified" class="brand-logo" />
+      </h1>
+      <p class="brand-sub">INSTANT PHOTOBOOTH STUDIO</p>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="soundToggleBtn" class="pill-btn" type="button" title="Toggle shutter & countdown sounds"
+        aria-pressed="true">
+        <span class="btn-icon" id="soundIcon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </span>
+        <span class="btn-label">Sound On</span>
+      </button>
+      <button id="galleryToggleBtn" class="pill-btn" type="button">
+        <span class="btn-label">Gallery</span>
+        <span class="badge" id="galleryCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wizard-shell">
+    <!-- STEP 0: WELCOME PAGE -->
+    <section id="stepWelcome" class="welcome-hero" aria-label="Welcome to Snapified">
+      <div class="welcome-copy">
+        <span class="welcome-badge">
+          <span class="welcome-dot"></span>
+          ONLINE PHOTOBOOTH STUDIO
+        </span>
+        <img src="logo.png" alt="snapified" class="welcome-logo" />
+        <h2 class="welcome-headline">Ready to take a snap?</h2>
+        <p class="welcome-sub">
+          Take instant photobooth strips or upload your favorite photos,
+          pick your best poses for every slot, and customize with aesthetic frames &amp; stickers.
+        </p>
+        <div class="welcome-actions">
+          <button type="button" class="btn btn-primary btn-xl" id="enterBoothBtn">
+            Start Photobooth →
+          </button>
+          <button type="button" class="btn btn-ghost btn-xl" id="welcomeGalleryBtn">
+            View Gallery
+          </button>
+        </div>
+
+        <div class="welcome-perks">
+          <div class="perk-item">
+            <span class="perk-dot" aria-hidden="true"></span>
+            <span><strong>+2 Extra Shots</strong> per session</span>
+          </div>
+          <div class="perk-item">
+            <span class="perk-dot" aria-hidden="true"></span>
+            <span><strong>15+ Aesthetic</strong> frames</span>
+          </div>
+          <div class="perk-item">
+            <span class="perk-dot" aria-hidden="true"></span>
+            <span><strong>Instant PNG</strong> &amp; print</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-visual" aria-hidden="true">
+        <div class="hero-card hero-card-strip">
+          <div class="hero-slot s1"></div>
+          <div class="hero-slot s2"></div>
+          <div class="hero-slot s3"></div>
+          <div class="hero-card-foot">
+            <span class="hero-foot-title">SNAPIFIED</span>
+            <span class="hero-foot-tag">TAKEN ON SNAPIFIED</span>
+          </div>
+        </div>
+
+        <div class="hero-card hero-card-polaroid">
+          <div class="hero-polaroid-photo">
+            <span class="hero-lens-ring"></span>
+          </div>
+          <div class="hero-card-foot">
+            <span class="hero-foot-title">SWEET MEMORIES</span>
+            <span class="hero-foot-tag">TAKEN ON SNAPIFIED</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="welcome-footer">
+        Made by <strong>janufied</strong>
+      </footer>
+    </section>
+
+    <!-- STEPPER -->
+    <nav class="stepper hidden" id="wizardStepper" aria-label="Photobooth steps">
+      <button type="button" class="step-pill active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-label">Mode</span>
+      </button>
+      <span class="step-sep" aria-hidden="true"></span>
+      <button type="button" class="step-pill" data-step="2" disabled>
+        <span class="step-num">2</span>
+        <span class="step-label">Layout</span>
+      </button>
+      <span class="step-sep" aria-hidden="true"></span>
+      <button type="button" class="step-pill" data-step="3" disabled>
+        <span class="step-num">3</span>
+        <span class="step-label">Photos</span>
+      </button>
+      <span class="step-sep" aria-hidden="true"></span>
+      <button type="button" class="step-pill" data-step="4" disabled>
+        <span class="step-num">4</span>
+        <span class="step-label">Customize</span>
+      </button>
+      <span class="step-sep" aria-hidden="true"></span>
+      <button type="button" class="step-pill" data-step="5" disabled>
+        <span class="step-num">5</span>
+        <span class="step-label">Caption &amp; Save</span>
+      </button>
+    </nav>
+
+    <!-- STEP 1: CHOOSE MODE -->
+    <section id="stepMode" class="wizard-panel centered-panel hidden" aria-label="Choose capture mode">
+      <div class="step-intro">
+        <span class="eyebrow">STEP 1 OF 5</span>
+        <h2>How would you like to create your strip?</h2>
+        <p>Snap live photos with our studio countdown or upload your favorite moments from your device.</p>
+      </div>
+
+      <div class="mode-grid">
+        <button type="button" class="choice-card" id="chooseCameraBtn">
+          <span class="choice-card-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </span>
+          <h3>Take a Snap</h3>
+          <p>Use your camera (or Demo Studio) with live filters, countdown timer so you can pick your best poses.</p>
+          <span class="choice-card-cta">Start Camera Booth →</span>
+        </button>
+
+        <button type="button" class="choice-card" id="chooseUploadBtn">
+          <span class="choice-card-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </span>
+          <h3>Upload Photos</h3>
+          <p>Select photos directly from your device, arrange which photo goes in each frame slot, and style them with
+            Snapified frames.</p>
+          <span class="choice-card-cta">Upload from Device →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: CHOOSE LAYOUT -->
+    <section id="stepLayout" class="wizard-panel centered-panel hidden" aria-label="Choose photo layout">
+      <div class="step-intro">
+        <span class="eyebrow">STEP 2 OF 5</span>
+        <h2>Choose your layout</h2>
+        <p id="layoutStepSubtitle">Pick a frame layout — camera mode takes 2 extra bonus shots so you can pick your
+          favorites.</p>
+      </div>
+
+      <div class="layout-cards-grid" id="layoutSelector">
+        <button type="button" class="layout-card active" data-layout="strip4">
+          <div class="layout-mini layout-mini-strip4" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <h3>1×4 Strip</h3>
+          <p class="layout-meta" data-layout-meta="strip4">4 photos · 6 total snaps (+2 extra)</p>
+        </button>
+
+        <button type="button" class="layout-card" data-layout="grid2x2">
+          <div class="layout-mini layout-mini-grid2x2" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <h3>2×2 Grid</h3>
+          <p class="layout-meta" data-layout-meta="grid2x2">4 photos · 6 total snaps (+2 extra)</p>
+        </button>
+
+        <button type="button" class="layout-card" data-layout="strip3">
+          <div class="layout-mini layout-mini-strip3" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <h3>1×3 Strip</h3>
+          <p class="layout-meta" data-layout-meta="strip3">3 photos · 5 total snaps (+2 extra)</p>
+        </button>
+
+        <button type="button" class="layout-card" data-layout="polaroid">
+          <div class="layout-mini layout-mini-polaroid" aria-hidden="true">
+            <span></span>
+          </div>
+          <h3>Polaroid</h3>
+          <p class="layout-meta" data-layout-meta="polaroid">1 photo · 3 total snaps (+2 extra)</p>
+        </button>
+      </div>
+
+      <div class="step-nav-bar">
+        <button type="button" class="btn btn-ghost" id="backToModeBtn">← Back</button>
+        <button type="button" class="btn btn-primary btn-lg" id="toCaptureBtn">Continue to Photos →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: TAKE PHOTOS OR UPLOAD -->
+    <section id="stepCapture" class="wizard-panel compact-capture-panel hidden" aria-label="Capture or upload photos">
+      <!-- 3A: CAMERA CAPTURE VIEW -->
+      <div id="cameraCaptureView" class="camera-cockpit">
+        <div class="camera-main-col">
+          <div class="panel-header">
+            <div class="status-pill" id="cameraStatus">
+              <span class="status-dot"></span>
+              <span id="cameraStatusText">Initializing camera…</span>
+            </div>
+            <div class="quick-toggles">
+              <button id="mirrorBtn" class="icon-chip active" type="button" title="Mirror camera preview">
+                ⇄ Mirror
+              </button>
+            </div>
+          </div>
+
+          <div class="viewfinder-shell">
+            <div class="viewfinder" id="viewfinder">
+              <video id="video" autoplay playsinline muted class="mirrored"></video>
+
+              <div id="cameraFallback" class="camera-fallback hidden">
+                <div class="fallback-card">
+                  <div class="fallback-icon" aria-hidden="true">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
+                      </path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                  </div>
+                  <h3>Camera not connected</h3>
+                  <p id="fallbackMessage">Allow camera access to take live photos, or try Demo Studio / upload your own
+                    images.</p>
+                  <div class="fallback-actions">
+                    <button id="retryCameraBtn" class="btn btn-primary" type="button">Enable Camera</button>
+                    <button id="demoModeBtn" class="btn btn-secondary" type="button">Use Demo Studio</button>
+                    <button id="fallbackUploadBtn" class="btn btn-ghost" type="button">Upload Photos</button>
+                  </div>
+                </div>
+              </div>
+
+              <canvas id="demoCanvas" class="demo-canvas hidden"></canvas>
+
+              <div class="viewfinder-guides" aria-hidden="true">
+                <span class="corner tl"></span>
+                <span class="corner tr"></span>
+                <span class="corner bl"></span>
+                <span class="corner br"></span>
+              </div>
+
+              <div class="shot-hud" id="shotHud">
+                <span id="shotHudText">READY · 0 / 6 SHOTS</span>
+              </div>
+
+              <div class="countdown-overlay hidden" id="countdownOverlay" aria-live="assertive">
+                <span id="countdownNumber">3</span>
+              </div>
+
+              <div class="flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="capture-bar">
+            <div class="timer-group" role="group" aria-label="Countdown timer">
+              <span class="control-label">Timer</span>
+              <div class="segmented" id="timerSelector">
+                <button type="button" class="seg-btn" data-timer="0">0s</button>
+                <button type="button" class="seg-btn active" data-timer="3">3s</button>
+                <button type="button" class="seg-btn" data-timer="5">5s</button>
+              </div>
+            </div>
+
+            <button id="shutterBtn" class="shutter-btn" type="button" aria-label="Start photo session">
+              <span class="shutter-ring">
+                <span class="shutter-core"></span>
+              </span>
+              <span class="shutter-text" id="shutterText">Start Booth</span>
+            </button>
+
+            <div class="retake-group">
+              <button id="retakeAllBtn" class="btn btn-ghost" type="button" disabled>
+                ↺ Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="camera-side-col">
+          <div class="control-section side-card shots-panel-card">
+            <div class="section-head">
+              <h2 id="capturedPoolHeading">Captured Shots</h2>
+              <span class="section-hint" id="capturedCountHint">0 / 6 · In order</span>
+            </div>
+            <div class="capture-progress" aria-hidden="true">
+              <div class="capture-progress-fill" id="captureProgressFill"></div>
+            </div>
+            <div class="shots-tray" id="shotsTray"></div>
+            <div class="capture-status-note" id="captureStatusNote">
+              Press <strong>Start Booth</strong> (or Space) — all shots snap automatically in order.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B: UPLOAD PHOTOS VIEW -->
+      <div id="uploadCaptureView" class="hidden">
+        <div class="step-intro compact">
+          <span class="eyebrow">UPLOAD PHOTOS</span>
+          <h2 id="uploadHeading">Upload your photos</h2>
+          <p id="uploadSubtext">Add at least 4 photos (you can upload extras and choose your favorites in the next
+            step).</p>
+        </div>
+
+        <div class="upload-dropzone" id="uploadDropzone" tabindex="0" role="button"
+          aria-label="Upload photos from device">
+          <div class="upload-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <h3>Click to choose photos or drag &amp; drop here</h3>
+          <p>Supports JPG, PNG, WebP · Upload multiple photos at once</p>
+          <button type="button" class="btn btn-primary" id="uploadTriggerBtn">Select Photos</button>
+          <input id="photoUploadInput" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <div class="control-section">
+          <div class="section-head">
+            <h2>Uploaded Photo Pool (<span id="uploadCount">0</span>)</h2>
+            <button type="button" class="icon-chip" id="clearUploadsBtn">Clear All</button>
+          </div>
+          <div class="upload-tray" id="uploadTray"></div>
+        </div>
+      </div>
+
+      <div class="step-nav-bar">
+        <button type="button" class="btn btn-ghost" id="backToLayoutBtn">← Change Layout</button>
+        <button type="button" class="btn btn-primary btn-lg" id="toCustomizeBtn" disabled>
+          Next: Frame &amp; Pick Photos →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 4 & 5: LIVE PREVIEW + CUSTOMIZE / CAPTION & SAVE -->
+    <section id="stepPreviewWorkspace" class="preview-workspace hidden" aria-label="Customize and save photo strip">
+      <!-- LEFT: LIVE STRIP / POLAROID PREVIEW -->
+      <div class="strip-panel">
+        <div class="strip-stage">
+          <div class="printer-slot" aria-hidden="true">
+            <span class="printer-label">SNAPIFIED OUTPUT</span>
+          </div>
+          <div class="strip-preview-wrap" id="stripPreviewWrap">
+            <canvas id="stripCanvas" class="strip-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: STEP 4 CUSTOMIZE CONTROLS -->
+      <div id="customizeControls" class="wizard-panel side-panel">
+        <div class="side-panel-head">
+          <span class="eyebrow">STEP 4 OF 5</span>
+          <h2>Customize &amp; Pick Photos</h2>
+        </div>
+
+        <!-- Choose photos (Instagram-style numbered toggle picker) -->
+        <div class="cust-group picker-card">
+          <div class="caption-row">
+            <label class="cust-label" id="photoPickerTitle">1. Choose Your Photos (4 / 4)</label>
+            <div class="picker-actions">
+              <button type="button" class="link-btn" id="clearSlotsBtn">Clear</button>
+            </div>
+          </div>
+          <p class="picker-helper" id="photoPickerHelper">Tap any photo to add or remove it. Numbers show the order on
+            your frame.</p>
+          <div class="photo-pool-picker" id="photoPoolPicker"></div>
+        </div>
+
+        <!-- Frame Theme -->
+        <div class="cust-group">
+          <div class="caption-row">
+            <label class="cust-label">2. Frame Style</label>
+            <button type="button" class="link-btn" id="resetCustomizeBtn"
+              title="Reset frame, accent, stickers, and filter">
+              ↺ Reset
+            </button>
+          </div>
+          <div class="swatch-row" id="frameSelector"></div>
+        </div>
+
+        <!-- Frame Accents (Pattern / Edge Overlays) -->
+        <div class="cust-group">
+          <label class="cust-label">3. Frame Accents</label>
+          <div class="chip-grid" id="accentSelector">
+            <button type="button" class="choice-chip active" data-accent="none">None</button>
+            <button type="button" class="choice-chip" data-accent="grid">Grid</button>
+            <div class="accent-chip-wrap" id="chessChipWrap">
+              <button type="button" class="choice-chip chip-with-dot" data-accent="chess" id="chessAccentBtn">
+                <span class="chess-color-dot" id="chessColorDot" aria-hidden="true"></span>
+                <span>Chess</span>
+              </button>
+              <div class="chess-color-popover" id="chessColorPopover" role="dialog"
+                aria-label="Choose Chess accent color">
+                <span class="popover-title">Chess Color</span>
+                <div class="popover-swatches" id="chessColorSwatches">
+                  <button type="button" class="mini-swatch active" data-color="#1a1816" style="background:#1a1816"
+                    title="Charcoal"></button>
+                  <button type="button" class="mini-swatch" data-color="#4a3228" style="background:#4a3228"
+                    title="Espresso"></button>
+                  <button type="button" class="mini-swatch" data-color="#c96b7b" style="background:#c96b7b"
+                    title="Dusty Rose"></button>
+                  <button type="button" class="mini-swatch" data-color="#b8293d" style="background:#b8293d"
+                    title="Cherry Red"></button>
+                  <button type="button" class="mini-swatch" data-color="#6b856e" style="background:#6b856e"
+                    title="Sage"></button>
+                  <button type="button" class="mini-swatch" data-color="#5b84ad" style="background:#5b84ad"
+                    title="Sky Blue"></button>
+                  <button type="button" class="mini-swatch" data-color="#8c7aa9" style="background:#8c7aa9"
+                    title="Lavender"></button>
+                  <button type="button" class="mini-swatch" data-color="#f5ebd6" style="background:#f5ebd6"
+                    title="Warm Cream"></button>
+                  <label class="mini-swatch custom-color-swatch" title="Pick custom color">
+                    <span>+</span>
+                    <input type="color" id="chessCustomColor" value="#1a1816" aria-label="Custom chess color" />
+                  </label>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="choice-chip" data-accent="plaid">Plaid</button>
+            <button type="button" class="choice-chip" data-accent="film">Film Edge</button>
+          </div>
+        </div>
+
+        <!-- Stickers -->
+        <div class="cust-group">
+          <label class="cust-label">4. Stickers</label>
+          <div class="chip-grid" id="stickerSelector">
+            <button type="button" class="choice-chip active" data-sticker="none">None</button>
+            <button type="button" class="choice-chip" data-sticker="strawberries">Strawberries</button>
+            <button type="button" class="choice-chip" data-sticker="bows">Ribbon Bows</button>
+            <button type="button" class="choice-chip" data-sticker="kisses">Lipstick Kisses</button>
+            <button type="button" class="choice-chip" data-sticker="charm">Heart Charm</button>
+            <button type="button" class="choice-chip" data-sticker="cherries">Cherries</button>
+            <button type="button" class="choice-chip" data-sticker="floral">Vintage Blooms</button>
+            <button type="button" class="choice-chip" data-sticker="sakura">Watercolor Sakura</button>
+            <button type="button" class="choice-chip" data-sticker="painted-heart">Painted Heart</button>
+            <button type="button" class="choice-chip" data-sticker="sparkles">Sparkles</button>
+            <button type="button" class="choice-chip" data-sticker="hearts">Hearts</button>
+            <button type="button" class="choice-chip" data-sticker="party">Confetti</button>
+          </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="cust-group">
+          <label class="cust-label">5. Photo Filter</label>
+          <div class="chip-grid" id="customizeFilterStrip"></div>
+        </div>
+
+        <div class="step-nav-bar compact">
+          <button type="button" class="btn btn-ghost" id="backToCaptureBtn">← Back to Photos</button>
+          <button type="button" class="btn btn-primary btn-lg" id="toSaveBtn">Next: Caption &amp; Save →</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: STEP 5 CAPTION & SAVE CONTROLS -->
+      <div id="saveControls" class="wizard-panel side-panel hidden">
+        <div class="side-panel-head">
+          <span class="eyebrow">STEP 5 OF 5</span>
+          <h2>Add Caption &amp; Save</h2>
+        </div>
+
+        <div class="cust-group">
+          <div class="caption-row">
+            <label class="cust-label" for="captionInput">Footer Caption</label>
+            <label class="toggle-inline">
+              <input type="checkbox" id="dateStampToggle" checked />
+              <span>Date stamp</span>
+            </label>
+          </div>
+          <input id="captionInput" type="text" class="text-input" maxlength="32" value="SNAPIFIED"
+            placeholder="Add a custom caption…" />
+          <p class="field-note">Every print includes the <strong>TAKEN ON SNAPIFIED</strong> signature.</p>
+        </div>
+
+        <div class="export-actions">
+          <button id="downloadBtn" class="btn btn-primary btn-lg" type="button">
+            ↓ Download PNG
+          </button>
+          <button id="saveGalleryBtn" class="btn btn-secondary" type="button">
+            + Save to Gallery
+          </button>
+          <button id="printBtn" class="btn btn-ghost" type="button">
+            Print
+          </button>
+        </div>
+
+        <div class="step-nav-bar compact">
+          <button type="button" class="btn btn-ghost" id="backToCustomizeBtn">← Back to Customize</button>
+          <button type="button" class="btn btn-ghost" id="startNewSessionBtn">↺ Wanna take another snap?</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GALLERY DRAWER -->
+  <div id="galleryBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="galleryDrawer" class="gallery-drawer hidden" aria-label="Saved photo strips gallery">
+    <div class="drawer-header">
+      <div>
+        <h2>Session Gallery</h2>
+        <p class="drawer-sub">Saved locally in your browser</p>
+      </div>
+      <button id="closeGalleryBtn" class="icon-btn" type="button" aria-label="Close gallery">✕</button>
+    </div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=23"></script>
+</body>
+
+</html>
