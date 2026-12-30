@@ -2201,33 +2201,63 @@ html, body {
 
   /* Welcome screen on 430px */
   .welcome-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     padding: 6px 2px 16px;
-    gap: 18px;
+    gap: 14px;
+  }
+
+  .welcome-copy {
+    display: contents;
+  }
+
+  .welcome-badge {
+    order: 1;
+    align-self: flex-start;
+  }
+
+  .welcome-logo {
+    order: 2;
+    align-self: flex-start;
+    height: 34px;
+  }
+
+  .welcome-visual {
+    order: 3;
+    height: 245px;
+    margin: 4px 0;
+  }
+
+  .welcome-headline {
+    order: 4;
+    font-size: 2.1rem;
+  }
+
+  .welcome-sub {
+    order: 5;
+    font-size: 0.92rem;
+  }
+
+  .welcome-actions {
+    order: 6;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .welcome-perks {
+    order: 7;
+    gap: 10px 14px;
+    padding-top: 14px;
   }
 
   .welcome-footer {
+    order: 8;
     position: static;
     text-align: right;
     padding-top: 12px;
     margin-top: 4px;
     border-top: 1px solid var(--border);
-  }
-
-  .welcome-logo {
-    height: 34px;
-  }
-
-  .welcome-headline {
-    font-size: 2.1rem;
-  }
-
-  .welcome-sub {
-    font-size: 0.92rem;
-  }
-
-  .welcome-actions {
-    width: 100%;
-    flex-direction: column;
   }
 
   .welcome-actions .btn-xl {
@@ -2236,18 +2266,8 @@ html, body {
     font-size: 0.95rem;
   }
 
-  .welcome-perks {
-    gap: 10px 14px;
-    padding-top: 14px;
-  }
-
   .perk-item {
     font-size: 0.8rem;
-  }
-
-  .welcome-visual {
-    order: -1;
-    height: 255px;
   }
 
   .hero-card-strip {
