@@ -1859,12 +1859,12 @@
       ctx.fillText(dateStr, totalW / 2, captionText ? contentMidY + 15 : contentMidY);
     }
 
-    // Always stamp "TAKEN ON SNAPIFIED" cleanly at the bottom of every frame
+    // Always stamp "BY SNAPIFIED" cleanly at the bottom of every frame
     ctx.save();
     ctx.fillStyle = frame.sub;
     ctx.globalAlpha = 0.8;
     ctx.font = '600 11px "JetBrains Mono", monospace';
-    ctx.fillText('TAKEN ON SNAPIFIED', totalW / 2, brandY);
+    ctx.fillText('BY SNAPIFIED', totalW / 2, brandY);
     ctx.restore();
 
     if (animate) {
