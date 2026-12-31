@@ -60,6 +60,7 @@
     frameId: 'white',
     accentId: 'none',
     chessColor: '#1a1816',
+    polkaColor: '#c96b7b',
     stickerId: 'none',
     caption: 'SNAPIFIED',
     showDate: true,
@@ -80,6 +81,7 @@
     frameId: null,
     accentId: null,
     chessColor: null,
+    polkaColor: null,
     stickerId: null,
     filterId: null,
   };
@@ -164,6 +166,10 @@
   const chessColorDot = document.getElementById('chessColorDot');
   const chessColorSwatches = document.getElementById('chessColorSwatches');
   const chessCustomColor = document.getElementById('chessCustomColor');
+  const polkaChipWrap = document.getElementById('polkaChipWrap');
+  const polkaColorDot = document.getElementById('polkaColorDot');
+  const polkaColorSwatches = document.getElementById('polkaColorSwatches');
+  const polkaCustomColor = document.getElementById('polkaCustomColor');
   const stickerSelector = document.getElementById('stickerSelector');
   const timerSelector = document.getElementById('timerSelector');
   const captionInput = document.getElementById('captionInput');
@@ -761,6 +767,7 @@
         frameId: state.frameId,
         accentId: state.accentId,
         chessColor: state.chessColor,
+        polkaColor: state.polkaColor,
         stickerId: state.stickerId,
         filterId: state.filterId,
         caption: state.caption,
@@ -783,6 +790,7 @@
             frameId: state.frameId,
             accentId: state.accentId,
             chessColor: state.chessColor,
+            polkaColor: state.polkaColor,
             stickerId: state.stickerId,
             filterId: state.filterId,
             caption: state.caption,
@@ -809,6 +817,7 @@
       if (saved.frameId && FRAMES.some((f) => f.id === saved.frameId)) state.frameId = saved.frameId;
       if (saved.accentId) state.accentId = saved.accentId;
       if (saved.chessColor) state.chessColor = saved.chessColor;
+      if (saved.polkaColor) state.polkaColor = saved.polkaColor;
       if (saved.stickerId) state.stickerId = saved.stickerId;
       if (saved.filterId && FILTERS.some((f) => f.id === saved.filterId)) state.filterId = saved.filterId;
       if (typeof saved.caption === 'string') state.caption = saved.caption;
@@ -824,6 +833,7 @@
         b.classList.toggle('active', b.dataset.accent === state.accentId);
       });
       syncChessColorUI();
+      syncPolkaColorUI();
       stickerSelector.querySelectorAll('.choice-chip').forEach((b) => {
         b.classList.toggle('active', b.dataset.sticker === state.stickerId);
       });
@@ -1358,8 +1368,8 @@
     }
   }
 
-  // Frame Accents (Grid, Chess, Plaid, Film Edge) — works on ANY frame color!
-  function drawFrameAccent(ctx, accentId, frame, w, h, layout, chessColorOverride) {
+  // Frame Accents (Grid, Chess, Plaid, Polka Dots, Film Edge) — works on ANY frame color!
+  function drawFrameAccent(ctx, accentId, frame, w, h, layout, chessColorOverride, polkaColorOverride) {
     if (!accentId || accentId === 'none') return;
     ctx.save();
 
@@ -1419,6 +1429,22 @@
       ctx.lineWidth = 2.5;
       ctx.setLineDash([12, 8]);
       ctx.strokeRect(14, 14, w - 28, h - 28);
+    } else if (accentId === 'polkadot') {
+      const spacing = 30;
+      const radius = 5.5;
+      ctx.fillStyle = polkaColorOverride || state.polkaColor || '#c96b7b';
+      ctx.globalAlpha = 0.85;
+
+      let rowIdx = 0;
+      for (let y = 14; y < h; y += spacing) {
+        const xOffset = (rowIdx % 2 === 0) ? 14 : 14 + spacing / 2;
+        for (let x = xOffset; x < w; x += spacing) {
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        rowIdx++;
+      }
     } else if (accentId === 'film') {
       // Sprocket holes along left and right edges
       ctx.fillStyle = frame.id === 'black' ? 'rgba(255, 255, 255, 0.26)' : 'rgba(26, 24, 22, 0.28)';
@@ -1754,6 +1780,7 @@
     const effectiveFrameId = preview.frameId ?? state.frameId;
     const effectiveAccentId = preview.accentId ?? state.accentId;
     const effectiveChessColor = preview.chessColor ?? state.chessColor;
+    const effectivePolkaColor = preview.polkaColor ?? state.polkaColor;
     const effectiveStickerId = preview.stickerId ?? state.stickerId;
     const effectiveFilterId = preview.filterId ?? state.filterId;
     const frame = FRAMES.find((f) => f.id === effectiveFrameId) || FRAMES[0];
@@ -1766,7 +1793,7 @@
     const ctx = stripCanvas.getContext('2d');
 
     drawFrameBackground(ctx, frame, totalW, totalH);
-    drawFrameAccent(ctx, effectiveAccentId, frame, totalW, totalH, layout, effectiveChessColor);
+    drawFrameAccent(ctx, effectiveAccentId, frame, totalW, totalH, layout, effectiveChessColor, effectivePolkaColor);
     drawBorderAccents(ctx, effectiveStickerId, totalW, totalH);
 
     // Draw photo slots using user's chosen slotAssignments
@@ -2143,6 +2170,7 @@
     state.frameId = 'white';
     state.accentId = 'none';
     state.chessColor = '#1a1816';
+    state.polkaColor = '#c96b7b';
     state.stickerId = 'none';
     state.filterId = 'none';
     state.photoAdjustments = {};
@@ -2155,7 +2183,9 @@
       b.classList.toggle('active', b.dataset.sticker === 'none');
     });
     chessChipWrap.classList.remove('open');
+    if (polkaChipWrap) polkaChipWrap.classList.remove('open');
     syncChessColorUI();
+    syncPolkaColorUI();
     syncCropControlsUI();
     applyViewfinderFilter();
     renderFiltersUI();
@@ -2411,6 +2441,29 @@
     saveSession();
   }
 
+  function syncPolkaColorUI() {
+    if (polkaColorDot) polkaColorDot.style.background = state.polkaColor;
+    if (polkaCustomColor) polkaCustomColor.value = state.polkaColor;
+    if (polkaColorSwatches) {
+      polkaColorSwatches.querySelectorAll('.mini-swatch[data-color]').forEach((sw) => {
+        sw.classList.toggle('active', sw.dataset.color.toLowerCase() === state.polkaColor.toLowerCase());
+      });
+    }
+  }
+
+  function selectPolkaColor(color) {
+    preview.accentId = null;
+    preview.polkaColor = null;
+    state.polkaColor = color;
+    state.accentId = 'polkadot';
+    accentSelector.querySelectorAll('.choice-chip').forEach((b) => {
+      b.classList.toggle('active', b.dataset.accent === 'polkadot');
+    });
+    syncPolkaColorUI();
+    renderStripCanvas();
+    saveSession();
+  }
+
   // Hover live-preview for Frame Accents (desktop pointer only)
   if (canHover) {
     accentSelector.querySelectorAll('[data-accent]').forEach((btn) => {
@@ -2437,6 +2490,22 @@
         renderStripCanvas();
       });
     });
+
+    // Hover live-preview for Polka Dots color swatches
+    if (polkaColorSwatches) {
+      polkaColorSwatches.querySelectorAll('.mini-swatch[data-color]').forEach((sw) => {
+        sw.addEventListener('mouseenter', () => {
+          preview.accentId = 'polkadot';
+          preview.polkaColor = sw.dataset.color;
+          renderStripCanvas();
+        });
+        sw.addEventListener('mouseleave', () => {
+          preview.accentId = null;
+          preview.polkaColor = null;
+          renderStripCanvas();
+        });
+      });
+    }
   }
 
   accentSelector.addEventListener('click', (e) => {
@@ -2445,11 +2514,19 @@
     const picked = btn.dataset.accent;
     if (picked === 'chess') {
       chessChipWrap.classList.toggle('open', state.accentId === 'chess' ? !chessChipWrap.classList.contains('open') : true);
+      if (polkaChipWrap) polkaChipWrap.classList.remove('open');
+    } else if (picked === 'polkadot') {
+      if (polkaChipWrap) {
+        polkaChipWrap.classList.toggle('open', state.accentId === 'polkadot' ? !polkaChipWrap.classList.contains('open') : true);
+      }
+      chessChipWrap.classList.remove('open');
     } else {
       chessChipWrap.classList.remove('open');
+      if (polkaChipWrap) polkaChipWrap.classList.remove('open');
     }
     preview.accentId = null;
     preview.chessColor = null;
+    preview.polkaColor = null;
     state.accentId = picked;
     accentSelector.querySelectorAll('.choice-chip').forEach((b) => b.classList.toggle('active', b === btn));
     renderStripCanvas();
@@ -2468,9 +2545,28 @@
     selectChessColor(e.target.value);
   });
 
+  if (polkaColorSwatches) {
+    polkaColorSwatches.addEventListener('click', (e) => {
+      const sw = e.target.closest('.mini-swatch[data-color]');
+      if (!sw) return;
+      e.stopPropagation();
+      selectPolkaColor(sw.dataset.color);
+      polkaChipWrap.classList.remove('open');
+    });
+  }
+
+  if (polkaCustomColor) {
+    polkaCustomColor.addEventListener('input', (e) => {
+      selectPolkaColor(e.target.value);
+    });
+  }
+
   document.addEventListener('click', (e) => {
     if (chessChipWrap && !chessChipWrap.contains(e.target)) {
       chessChipWrap.classList.remove('open');
+    }
+    if (polkaChipWrap && !polkaChipWrap.contains(e.target)) {
+      polkaChipWrap.classList.remove('open');
     }
   });
 
@@ -2552,6 +2648,8 @@
   });
 
   // --- INIT ---
+  syncChessColorUI();
+  syncPolkaColorUI();
   renderFiltersUI();
   renderFramesUI();
   applyViewfinderFilter();

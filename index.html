@@ -468,6 +468,29 @@
               </div>
             </div>
             <button type="button" class="choice-chip" data-accent="plaid">Plaid</button>
+            <div class="accent-chip-wrap" id="polkaChipWrap">
+              <button type="button" class="choice-chip chip-with-dot" data-accent="polkadot" id="polkaAccentBtn">
+                <span class="chess-color-dot" id="polkaColorDot" aria-hidden="true"></span>
+                <span>Polka Dots</span>
+              </button>
+              <div class="chess-color-popover" id="polkaColorPopover" role="dialog" aria-label="Choose Polka Dots color">
+                <span class="popover-title">Polka Dot Color</span>
+                <div class="popover-swatches" id="polkaColorSwatches">
+                  <button type="button" class="mini-swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+                  <button type="button" class="mini-swatch active" data-color="#c96b7b" style="background:#c96b7b" title="Dusty Rose"></button>
+                  <button type="button" class="mini-swatch" data-color="#b8293d" style="background:#b8293d" title="Cherry Red"></button>
+                  <button type="button" class="mini-swatch" data-color="#4a3228" style="background:#4a3228" title="Espresso"></button>
+                  <button type="button" class="mini-swatch" data-color="#1a1816" style="background:#1a1816" title="Charcoal"></button>
+                  <button type="button" class="mini-swatch" data-color="#6b856e" style="background:#6b856e" title="Sage"></button>
+                  <button type="button" class="mini-swatch" data-color="#5b84ad" style="background:#5b84ad" title="Sky Blue"></button>
+                  <button type="button" class="mini-swatch" data-color="#8c7aa9" style="background:#8c7aa9" title="Lavender"></button>
+                  <label class="mini-swatch custom-color-swatch" title="Pick custom color">
+                    <span>+</span>
+                    <input type="color" id="polkaCustomColor" value="#c96b7b" aria-label="Custom polka dot color" />
+                  </label>
+                </div>
+              </div>
+            </div>
             <button type="button" class="choice-chip" data-accent="film">Film Edge</button>
           </div>
         </div>
@@ -573,7 +596,7 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=26"></script>
+  <script src="app.js?v=27"></script>
 </body>
 
 </html>
