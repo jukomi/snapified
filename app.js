@@ -1834,10 +1834,11 @@
     // Stickers
     drawStickers(ctx, effectiveStickerId, totalW, totalH, layout);
 
-    // Footer caption, date, and permanent "TAKEN ON SNAPIFIED" brand line
+    // Footer caption, date (static placement), and permanent "BY SNAPIFIED" brand line
     const footerTop = totalH - layout.padBottom;
-    const brandY = totalH - 22;
-    const contentMidY = footerTop + (brandY - footerTop - 10) / 2;
+    const brandY = totalH - 20;
+    const dateY = brandY - 22;
+    const captionY = footerTop + (dateY - footerTop) * 0.5;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -1845,7 +1846,7 @@
     if (captionText) {
       ctx.fillStyle = frame.text;
       ctx.font = '700 28px "Josefin Sans", sans-serif';
-      ctx.fillText(captionText, totalW / 2, state.showDate ? contentMidY - 13 : contentMidY);
+      ctx.fillText(captionText, totalW / 2, captionY);
     }
 
     if (state.showDate) {
@@ -1857,7 +1858,7 @@
       }).toUpperCase();
       ctx.fillStyle = frame.sub;
       ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText(dateStr, totalW / 2, captionText ? contentMidY + 15 : contentMidY);
+      ctx.fillText(dateStr, totalW / 2, dateY);
     }
 
     // Always stamp "BY SNAPIFIED" cleanly at the bottom of every frame
