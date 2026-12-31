@@ -1430,21 +1430,36 @@
       ctx.setLineDash([12, 8]);
       ctx.strokeRect(14, 14, w - 28, h - 28);
     } else if (accentId === 'polkadot') {
-      const spacing = 30;
-      const radius = 5.5;
-      ctx.fillStyle = polkaColorOverride || state.polkaColor || '#c96b7b';
-      ctx.globalAlpha = 0.85;
+      const footerH = layout ? layout.padBottom : 132;
+      const bodyH = h - footerH;
+      const dotColor = polkaColorOverride || state.polkaColor || '#c96b7b';
+
+      // Clip bold retro polka dots to the photo area above the clean footer
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, bodyH);
+      ctx.clip();
+
+      const spacingX = 42;
+      const spacingY = 36;
+      const radius = 13.5;
+      ctx.fillStyle = dotColor;
 
       let rowIdx = 0;
-      for (let y = 14; y < h; y += spacing) {
-        const xOffset = (rowIdx % 2 === 0) ? 14 : 14 + spacing / 2;
-        for (let x = xOffset; x < w; x += spacing) {
+      for (let y = 14; y < bodyH + radius; y += spacingY) {
+        const xOffset = (rowIdx % 2 === 0) ? 14 : 14 + spacingX / 2;
+        for (let x = xOffset - spacingX; x < w + radius; x += spacingX) {
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
           ctx.fill();
         }
         rowIdx++;
       }
+      ctx.restore();
+
+      // Clean 2px divider line above the empty footer (matching Chess)
+      ctx.fillStyle = dotColor;
+      ctx.fillRect(0, bodyH, w, 2);
     } else if (accentId === 'film') {
       // Sprocket holes along left and right edges
       ctx.fillStyle = frame.id === 'black' ? 'rgba(255, 255, 255, 0.26)' : 'rgba(26, 24, 22, 0.28)';
