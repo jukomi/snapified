@@ -68,6 +68,7 @@
     photoAdjustments: {}, // { [slotIdx]: { zoom: 1..2.5, x: -1..1, y: -1..1 } }
     activeCropSlot: 0,
     activeSlotIndex: 0,
+    customizeSubStep: 0, // 0=Photos, 1=Frame, 2=Accents, 3=Stickers, 4=Filter (used on mobile <= 768px)
     capturingIndex: -1,
     isCapturing: false,
     gallery: [],
@@ -127,6 +128,7 @@
   const photoPoolPicker = document.getElementById('photoPoolPicker');
   const resetCustomizeBtn = document.getElementById('resetCustomizeBtn');
   const customizeFilterStrip = document.getElementById('customizeFilterStrip');
+  const mobileCustTabs = document.getElementById('mobileCustTabs');
 
   const video = document.getElementById('video');
   const demoCanvas = document.getElementById('demoCanvas');
@@ -897,6 +899,7 @@
       renderFiltersUI();
       renderFramesUI();
       syncCropControlsUI();
+      syncMobileCustomizeSubStep();
       renderStripCanvas(true);
     } else if (stepNum === 5) {
       syncCropControlsUI();
@@ -2163,8 +2166,67 @@
     showToast('All customizations reset');
   });
 
-  backToCaptureBtn.addEventListener('click', () => goToStep(3));
-  toSaveBtn.addEventListener('click', () => goToStep(5));
+  const MOBILE_CUST_LABELS = ['Photos', 'Frame', 'Accents', 'Stickers', 'Filter'];
+  const mobileCustMedia = window.matchMedia('(max-width: 768px)');
+
+  function syncMobileCustomizeSubStep() {
+    const idx = Math.max(0, Math.min(MOBILE_CUST_LABELS.length - 1, state.customizeSubStep));
+    state.customizeSubStep = idx;
+
+    if (mobileCustTabs) {
+      mobileCustTabs.querySelectorAll('.cust-tab').forEach((tab) => {
+        const isActive = Number(tab.dataset.custTab) === idx;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+      });
+    }
+
+    customizeControls.querySelectorAll('[data-cust-panel]').forEach((panel) => {
+      panel.classList.toggle('mobile-active', Number(panel.dataset.custPanel) === idx);
+    });
+
+    if (mobileCustMedia.matches) {
+      backToCaptureBtn.textContent = idx === 0 ? '← Photos' : `← ${MOBILE_CUST_LABELS[idx - 1]}`;
+      toSaveBtn.textContent =
+        idx < MOBILE_CUST_LABELS.length - 1
+          ? `Next: ${MOBILE_CUST_LABELS[idx + 1]} →`
+          : 'Caption & Save →';
+    } else {
+      backToCaptureBtn.textContent = '← Back to Photos';
+      toSaveBtn.textContent = 'Next: Caption & Save →';
+    }
+  }
+
+  if (mobileCustTabs) {
+    mobileCustTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.cust-tab');
+      if (!tab) return;
+      state.customizeSubStep = Number(tab.dataset.custTab);
+      syncMobileCustomizeSubStep();
+    });
+  }
+
+  if (mobileCustMedia.addEventListener) {
+    mobileCustMedia.addEventListener('change', syncMobileCustomizeSubStep);
+  }
+
+  backToCaptureBtn.addEventListener('click', () => {
+    if (mobileCustMedia.matches && state.customizeSubStep > 0) {
+      state.customizeSubStep--;
+      syncMobileCustomizeSubStep();
+      return;
+    }
+    goToStep(3);
+  });
+
+  toSaveBtn.addEventListener('click', () => {
+    if (mobileCustMedia.matches && state.customizeSubStep < MOBILE_CUST_LABELS.length - 1) {
+      state.customizeSubStep++;
+      syncMobileCustomizeSubStep();
+      return;
+    }
+    goToStep(5);
+  });
 
   // Step 5: Caption & Save
   backToCustomizeBtn.addEventListener('click', () => goToStep(4));

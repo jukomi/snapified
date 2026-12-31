@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Josefin+Sans:wght@400;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 
 <body>
@@ -395,8 +395,17 @@
           <h2>Customize &amp; Pick Photos</h2>
         </div>
 
+        <!-- Mobile-only section tabs (breaks Customize into focused mini-steps on phones) -->
+        <div class="mobile-cust-tabs" id="mobileCustTabs" role="tablist" aria-label="Customize sections">
+          <button type="button" class="cust-tab active" data-cust-tab="0" role="tab" aria-selected="true">Photos</button>
+          <button type="button" class="cust-tab" data-cust-tab="1" role="tab" aria-selected="false">Frame</button>
+          <button type="button" class="cust-tab" data-cust-tab="2" role="tab" aria-selected="false">Accents</button>
+          <button type="button" class="cust-tab" data-cust-tab="3" role="tab" aria-selected="false">Stickers</button>
+          <button type="button" class="cust-tab" data-cust-tab="4" role="tab" aria-selected="false">Filter</button>
+        </div>
+
         <!-- Choose photos (Instagram-style numbered toggle picker) -->
-        <div class="cust-group picker-card">
+        <div class="cust-group picker-card mobile-active" data-cust-panel="0">
           <div class="caption-row">
             <label class="cust-label" id="photoPickerTitle">1. Choose Your Photos (4 / 4)</label>
             <div class="picker-actions">
@@ -409,7 +418,7 @@
         </div>
 
         <!-- Frame Theme -->
-        <div class="cust-group">
+        <div class="cust-group" data-cust-panel="1">
           <div class="caption-row">
             <label class="cust-label">2. Frame Style</label>
             <button type="button" class="link-btn" id="resetCustomizeBtn"
@@ -421,7 +430,7 @@
         </div>
 
         <!-- Frame Accents (Pattern / Edge Overlays) -->
-        <div class="cust-group">
+        <div class="cust-group" data-cust-panel="2">
           <label class="cust-label">3. Frame Accents</label>
           <div class="chip-grid" id="accentSelector">
             <button type="button" class="choice-chip active" data-accent="none">None</button>
@@ -464,7 +473,7 @@
         </div>
 
         <!-- Stickers -->
-        <div class="cust-group">
+        <div class="cust-group" data-cust-panel="3">
           <label class="cust-label">4. Stickers</label>
           <div class="chip-grid" id="stickerSelector">
             <button type="button" class="choice-chip active" data-sticker="none">None</button>
@@ -483,7 +492,7 @@
         </div>
 
         <!-- Filter -->
-        <div class="cust-group">
+        <div class="cust-group" data-cust-panel="4">
           <label class="cust-label">5. Photo Filter</label>
           <div class="chip-grid" id="customizeFilterStrip"></div>
         </div>
@@ -554,7 +563,8 @@
       <h3>Save Your Photo</h3>
       <button type="button" class="icon-btn" id="closeSaveModalBtn" aria-label="Close">✕</button>
     </div>
-    <p class="save-modal-hint">Press and hold the photo below, then tap <strong>Save to Photos</strong> (or <strong>Download Image</strong>).</p>
+    <p class="save-modal-hint">Press and hold the photo below, then tap <strong>Save to Photos</strong> (or
+      <strong>Download Image</strong>).</p>
     <div class="save-modal-img-wrap">
       <img id="saveModalImg" alt="Your Snapified photo strip" />
     </div>
@@ -563,7 +573,7 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=26"></script>
 </body>
 
 </html>
